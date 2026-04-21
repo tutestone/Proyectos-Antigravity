@@ -2,8 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Calendar from '@/components/Calendar';
-import { Calendar as CalendarIcon, Clock, User, Mail, Phone, CheckCircle } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, User, Mail, Phone, CheckCircle, CreditCard, ArrowLeft } from 'lucide-react';
+import { initMercadoPago, CardPayment } from '@mercadopago/sdk-react';
 import styles from './reservar.module.css';
+
+// Inicializar MercadoPago con la Public Key
+// En desarrollo, usamos una dummy key si no existe
+const MP_PUBLIC_KEY = process.env.NEXT_PUBLIC_MP_PUBLIC_KEY || 'TEST-dummy-public-key';
 
 // Mock data (fallback if Supabase isn't connected)
 const mockServices = [
@@ -28,7 +33,16 @@ export default function ReservarPage() {
     phone: ''
   });
 
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [step, setStep] = useState<'form' | 'payment' | 'success'>('form');
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [paymentId, setPaymentId] = useState<string | null>(null);
+
+  // Inicializar MercadoPago
+  useEffect(() => {
+    initMercadoPago(MP_PUBLIC_KEY, { locale: 'es-AR' });
+  }, []);
+
+  const serviceDetails = services.find(s => s.id === selectedService);
 
   // Validate form
   const isFormValid = () => {
@@ -38,30 +52,66 @@ export default function ReservarPage() {
       selectedTime !== '' &&
       clientData.name.trim() !== '' &&
       clientData.email.includes('@') &&
-      /^[0-9]+$/.test(clientData.phone) // basic phone validation
+      /^[0-9]+$/.test(clientData.phone)
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleContinueToPayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isFormValid()) return;
-    
-    // Simulate API call to save booking
-    setTimeout(() => {
-      setIsSuccess(true);
-    }, 1000);
+    setStep('payment');
   };
 
-  if (isSuccess) {
-    const serviceDetails = services.find(s => s.id === selectedService);
+  const handlePaymentSubmit = async (formData: any) => {
+    setPaymentError(null);
+    try {
+      const response = await fetch('/api/payments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...formData,
+          description: `Turno: ${serviceDetails?.name} - ${selectedDate?.toLocaleDateString('es-AR')} ${selectedTime}`,
+          payer: {
+            ...formData.payer,
+            email: formData.payer?.email || clientData.email,
+          }
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Error procesando el pago');
+      }
+
+      if (data.status === 'approved') {
+        setPaymentId(data.id.toString());
+        setStep('success');
+      } else {
+        throw new Error(`El pago fue rechazado. Motivo: ${data.status_detail}`);
+      }
+    } catch (error: any) {
+      setPaymentError(error.message);
+      // Fallback manual error promise rejection to tell MP brick that it failed
+      return Promise.reject(new Error(error.message));
+    }
+  };
+
+  if (step === 'success') {
     return (
       <div className={styles.container}>
         <div className={styles.successCard}>
           <CheckCircle className={styles.successIcon} size={64} />
           <h1 className={styles.title}>¡Turno Confirmado!</h1>
-          <p className={styles.subtitle}>Tu reserva ha sido registrada exitosamente.</p>
+          <p className={styles.subtitle}>Tu reserva ha sido registrada y pagada exitosamente.</p>
           
           <div className={styles.summaryBox}>
+            <div className={styles.summaryRow}>
+              <span className={styles.summaryLabel}>ID de Confirmación:</span>
+              <span className={styles.summaryValue}>#{paymentId || Math.floor(Math.random() * 100000)}</span>
+            </div>
             <div className={styles.summaryRow}>
               <span className={styles.summaryLabel}>Servicio:</span>
               <span className={styles.summaryValue}>{serviceDetails?.name}</span>
@@ -76,23 +126,100 @@ export default function ReservarPage() {
               <span className={styles.summaryLabel}>Hora:</span>
               <span className={styles.summaryValue}>{selectedTime} hs</span>
             </div>
-            <div className={styles.summaryRow}>
-              <span className={styles.summaryLabel}>A nombre de:</span>
-              <span className={styles.summaryValue}>{clientData.name}</span>
-            </div>
           </div>
 
           <button 
             className="btn-primary" 
             onClick={() => {
-              setIsSuccess(false);
+              setStep('form');
               setSelectedDate(null);
               setSelectedTime('');
               setClientData({ name: '', email: '', phone: '' });
+              setPaymentId(null);
             }}
           >
             Hacer otra reserva
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'payment') {
+    return (
+      <div className={styles.container}>
+        <button onClick={() => setStep('form')} className={styles.backButton}>
+          <ArrowLeft size={20} /> Volver a editar los datos
+        </button>
+
+        <div className={styles.paymentContainer}>
+          {/* Resumen */}
+          <div className={styles.summarySection}>
+            <h2 className={styles.sectionTitle}>Resumen de la Reserva</h2>
+            <div className={styles.summaryCard}>
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>Profesional:</span>
+                <span className={styles.summaryValue}>Dr. Turnos</span>
+              </div>
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>Servicio:</span>
+                <span className={styles.summaryValue}>{serviceDetails?.name}</span>
+              </div>
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>Fecha:</span>
+                <span className={styles.summaryValue}>{selectedDate?.toLocaleDateString('es-AR')}</span>
+              </div>
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>Hora:</span>
+                <span className={styles.summaryValue}>{selectedTime} hs</span>
+              </div>
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>A nombre de:</span>
+                <span className={styles.summaryValue}>{clientData.name}</span>
+              </div>
+              
+              <div className={styles.totalRow}>
+                <span>Total a pagar</span>
+                <span className={styles.totalPrice}>${serviceDetails?.price}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Checkout MercadoPago */}
+          <div className={styles.checkoutSection}>
+            <div className={styles.mpHeader}>
+              <h2 className={styles.sectionTitle}>Pago Seguro</h2>
+              <img src="https://logospng.org/download/mercado-pago/logo-mercado-pago-icono-1024.png" alt="Mercado Pago" className={styles.mpLogo} />
+            </div>
+            
+            {paymentError && (
+              <div className={styles.errorMessage}>
+                {paymentError}
+              </div>
+            )}
+
+            <div className={styles.brickContainer}>
+              <CardPayment
+                initialization={{
+                  amount: serviceDetails?.price || 100,
+                  payer: {
+                    email: clientData.email,
+                  },
+                }}
+                customization={{
+                  visual: {
+                    style: {
+                      theme: 'dark',
+                    }
+                  },
+                  paymentMethods: {
+                    maxInstallments: 1,
+                  }
+                }}
+                onSubmit={handlePaymentSubmit}
+              />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -109,7 +236,7 @@ export default function ReservarPage() {
       </header>
 
       <main className={styles.main}>
-        <form onSubmit={handleSubmit} className={styles.formContainer}>
+        <form onSubmit={handleContinueToPayment} className={styles.formContainer}>
           
           {/* Step 1: Service Selection */}
           <section className={styles.section}>
@@ -214,7 +341,7 @@ export default function ReservarPage() {
               className={`btn-primary ${styles.submitBtn}`}
               disabled={!isFormValid()}
             >
-              Confirmar Turno
+              Continuar al Pago <CreditCard size={20} />
             </button>
           </div>
         </form>

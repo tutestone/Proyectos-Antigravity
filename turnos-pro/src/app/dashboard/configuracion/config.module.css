@@ -1,0 +1,85 @@
+.container {
+  max-width: 800px;
+}
+
+.tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
+.tab {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-weight: 500;
+  transition: all 0.2s;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.tab:hover {
+  color: var(--foreground);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.activeTab {
+  color: var(--gold-primary);
+  background: rgba(228, 198, 154, 0.1);
+  border-color: rgba(228, 198, 154, 0.2);
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--gold-primary);
+}
+
+.cardSubtitle {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 2rem;
+}
+
+.formGroup {
+  margin-bottom: 1.5rem;
+}
+
+.formGroup label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.formGroup input {
+  font-family: monospace;
+}
+
+.saveBtn {
+  margin-top: 1rem;
+}
+
+.successMsg {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(82, 196, 26, 0.1);
+  color: var(--success);
+  border-radius: 8px;
+  border: 1px solid rgba(82, 196, 26, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

@@ -220,3 +220,85 @@
   font-weight: 600;
   color: var(--foreground);
 }
+
+/* Payment Layout */
+.paymentContainer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 768px) {
+  .paymentContainer {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.summarySection, .checkoutSection {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.summaryCard {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px dashed rgba(228, 198, 154, 0.3);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.totalPrice {
+  color: var(--gold-primary);
+  font-size: 1.5rem;
+}
+
+.mpHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.mpLogo {
+  height: 32px;
+  object-fit: contain;
+}
+
+.brickContainer {
+  margin-top: 1rem;
+}
+
+.errorMessage {
+  background: rgba(255, 77, 79, 0.1);
+  color: var(--error);
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(255, 77, 79, 0.3);
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  transition: color 0.2s;
+  padding: 0.5rem 0;
+}
+
+.backButton:hover {
+  color: var(--gold-primary);
+}

@@ -1,106 +1,135 @@
 'use client';
 
 import React, { useState } from 'react';
-import Calendar from '@/components/Calendar';
-import { X } from 'lucide-react';
+import { TrendingUp, Users, CheckCircle2, Check, X, Calendar as CalendarIcon } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import styles from './dashboard.module.css';
 
 // Mock data
-const initialTimeSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
 const mockAppointments = [
-  { id: 1, time: '09:00', client: 'Juan Pérez', service: 'Consulta General', status: 'Confirmado' },
-  { id: 2, time: '14:00', client: 'María López', service: 'Tratamiento Premium', status: 'Confirmado' },
+  { id: 1, time: '09:00', client: 'Juan Pérez', service: 'Consulta General', status: 'Pendiente' },
+  { id: 2, time: '11:00', client: 'Ana García', service: 'Sesión Express', status: 'Confirmado' },
+  { id: 3, time: '14:00', client: 'María López', service: 'Tratamiento Premium', status: 'Confirmado' },
+  { id: 4, time: '16:00', client: 'Carlos Díaz', service: 'Consulta General', status: 'Cancelado' },
 ];
 
-export default function DashboardPage() {
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [timeSlots, setTimeSlots] = useState<string[]>(initialTimeSlots);
-  const [newTime, setNewTime] = useState('');
+const chartData = [
+  { name: 'Ene', turnos: 40 },
+  { name: 'Feb', turnos: 30 },
+  { name: 'Mar', turnos: 45 },
+  { name: 'Abr', turnos: 60 },
+  { name: 'May', turnos: 55 },
+  { name: 'Jun', turnos: 70 },
+];
 
-  const handleAddSlot = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newTime && !timeSlots.includes(newTime)) {
-      const updated = [...timeSlots, newTime].sort();
-      setTimeSlots(updated);
-      setNewTime('');
+export default function DashboardPrincipal() {
+  const [appointments, setAppointments] = useState(mockAppointments);
+
+  const getStatusBadge = (status: string) => {
+    switch(status) {
+      case 'Confirmado': return styles.badgeConfirmado;
+      case 'Cancelado': return styles.badgeCancelado;
+      default: return styles.badgePendiente;
     }
   };
 
-  const handleRemoveSlot = (timeToRemove: string) => {
-    setTimeSlots(timeSlots.filter(time => time !== timeToRemove));
+  const updateStatus = (id: number, newStatus: string) => {
+    setAppointments(appointments.map(app => 
+      app.id === id ? { ...app, status: newStatus } : app
+    ));
   };
 
   return (
     <div>
       <div className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>Panel de Control</h1>
+        <h1 className={styles.pageTitle}>Dashboard Principal</h1>
       </div>
 
-      <div className={styles.contentGrid}>
-        <div className={styles.leftColumn}>
-          <div className={styles.card} style={{ marginBottom: '2rem' }}>
-            <h2 className={styles.cardTitle}>Calendario</h2>
-            <Calendar 
-              selectedDate={selectedDate} 
-              onSelectDate={setSelectedDate} 
-            />
+      <div className={styles.statsGrid}>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <TrendingUp size={32} />
           </div>
-
-          <div className={styles.card}>
-            <h2 className={styles.cardTitle}>Gestión de Horarios</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1rem' }}>
-              Horarios disponibles para {selectedDate.toLocaleDateString('es-AR')}
-            </p>
-            
-            <div className={styles.timeSlotsList}>
-              {timeSlots.map(time => (
-                <div key={time} className={styles.timeSlot}>
-                  {time}
-                  <button onClick={() => handleRemoveSlot(time)} className={styles.removeSlot}>
-                    <X size={14} />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <form onSubmit={handleAddSlot} className={styles.addSlotForm}>
-              <input
-                type="time"
-                value={newTime}
-                onChange={(e) => setNewTime(e.target.value)}
-                className={styles.timeInput}
-                required
-              />
-              <button type="submit" className={`btn-outline ${styles.addBtn}`}>
-                Agregar
-              </button>
-            </form>
+          <div className={styles.statInfo}>
+            <p>Ingresos del mes</p>
+            <h3>$145.000</h3>
+          </div>
+        </div>
+        
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <CalendarIcon size={32} />
+          </div>
+          <div className={styles.statInfo}>
+            <p>Turnos esta semana</p>
+            <h3>24</h3>
           </div>
         </div>
 
-        <div className={styles.rightColumn}>
-          <div className={styles.card} style={{ height: '100%' }}>
-            <h2 className={styles.cardTitle}>Turnos del Día</h2>
-            
-            <div className={styles.appointmentList}>
-              {mockAppointments.map(app => (
-                <div key={app.id} className={styles.appointmentItem}>
-                  <div className={styles.appointmentInfo}>
-                    <h4>{app.client}</h4>
-                    <p>{app.time} - {app.service}</p>
-                  </div>
-                  <div className={styles.appointmentStatus}>
-                    {app.status}
-                  </div>
-                </div>
-              ))}
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <CheckCircle2 size={32} />
+          </div>
+          <div className={styles.statInfo}>
+            <p>Tasa de asistencia</p>
+            <h3>92%</h3>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.card}>
+        <h2 className={styles.cardTitle}>Turnos de hoy</h2>
+        <div className={styles.appointmentList}>
+          {appointments.map(app => (
+            <div key={app.id} className={styles.appointmentItem}>
+              <div className={styles.appointmentInfo}>
+                <h4>{app.client}</h4>
+                <p>{app.time} - {app.service}</p>
+              </div>
               
-              {mockAppointments.length === 0 && (
-                <p style={{ color: 'var(--text-muted)' }}>No hay turnos para este día.</p>
-              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <span className={`${styles.badge} ${getStatusBadge(app.status)}`}>
+                  {app.status}
+                </span>
+                
+                {app.status === 'Pendiente' && (
+                  <div className={styles.actionGroup}>
+                    <button 
+                      onClick={() => updateStatus(app.id, 'Confirmado')}
+                      className={`${styles.actionBtn} ${styles.confirmBtn}`}
+                      title="Confirmar"
+                    >
+                      <Check size={18} />
+                    </button>
+                    <button 
+                      onClick={() => updateStatus(app.id, 'Cancelado')}
+                      className={`${styles.actionBtn} ${styles.cancelBtn}`}
+                      title="Cancelar"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          ))}
         </div>
+      </div>
+
+      <div className={styles.chartContainer}>
+        <h2 className={styles.cardTitle} style={{ marginBottom: '1.5rem' }}>Tendencia de Turnos</h2>
+        <ResponsiveContainer width="100%" height="80%">
+          <BarChart data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
+            <XAxis dataKey="name" stroke="var(--text-muted)" />
+            <YAxis stroke="var(--text-muted)" />
+            <Tooltip 
+              contentStyle={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)', borderRadius: '8px' }}
+              itemStyle={{ color: 'var(--gold-primary)' }}
+            />
+            <Bar dataKey="turnos" fill="var(--gold-primary)" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );

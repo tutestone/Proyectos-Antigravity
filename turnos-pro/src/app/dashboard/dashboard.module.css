@@ -208,3 +208,125 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+  .statsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.statCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.statCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(228, 198, 154, 0.05);
+}
+
+.statIcon {
+  padding: 1rem;
+  background: rgba(228, 198, 154, 0.1);
+  border-radius: 12px;
+  color: var(--gold-primary);
+}
+
+.statInfo p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.statInfo h3 {
+  font-size: 1.75rem;
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+/* Badges */
+.badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.badgeConfirmado {
+  background: rgba(82, 196, 26, 0.1);
+  color: var(--success);
+  border: 1px solid rgba(82, 196, 26, 0.2);
+}
+
+.badgePendiente {
+  background: rgba(250, 173, 20, 0.1);
+  color: var(--warning);
+  border: 1px solid rgba(250, 173, 20, 0.2);
+}
+
+.badgeCancelado {
+  background: rgba(255, 77, 79, 0.1);
+  color: var(--error);
+  border: 1px solid rgba(255, 77, 79, 0.2);
+}
+
+/* Action Buttons */
+.actionGroup {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actionBtn {
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--foreground);
+}
+
+.confirmBtn {
+  background: rgba(82, 196, 26, 0.1);
+  color: var(--success);
+}
+
+.confirmBtn:hover {
+  background: rgba(82, 196, 26, 0.2);
+}
+
+.cancelBtn {
+  background: rgba(255, 77, 79, 0.1);
+  color: var(--error);
+}
+
+.cancelBtn:hover {
+  background: rgba(255, 77, 79, 0.2);
+}
+
+.chartContainer {
+  height: 350px;
+  margin-top: 2rem;
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 2rem;
+}
