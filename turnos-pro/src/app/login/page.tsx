@@ -1,51 +1,53 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseBrowser } from '@/lib/supabase-browser';
 import styles from '../auth.module.css';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (searchParams.get('error') === 'auth_callback_failed') {
+      setError('El link expiró o es inválido. Solicitá uno nuevo.');
+    }
+  }, [searchParams]);
+
+  const isDevMode = !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder');
+
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
+    if (isDevMode) {
+      router.push('/dashboard');
+      return;
+    }
+
     try {
-      // Simulate login for local testing if Supabase is not configured yet
-      if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-        setTimeout(() => {
-          if (email === 'admin@turnospro.com' && password === 'admin') {
-            router.push('/dashboard');
-          } else {
-            setError('Credenciales incorrectas (tip: admin@turnospro.com / admin)');
-            setLoading(false);
-          }
-        }, 1000);
+      const supabase = getSupabaseBrowser();
+      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+
+      if (authError) {
+        setError(authError.message || 'Credenciales incorrectas');
         return;
       }
 
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) throw error;
       router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.message || 'Error al iniciar sesión');
+    } catch {
+      setError('Error inesperado al iniciar sesión');
     } finally {
-      if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   };
 
@@ -61,8 +63,17 @@ export default function LoginPage() {
         </div>
 
         <form className={styles.form} onSubmit={handleLogin}>
-          {error && <div style={{ color: 'var(--error)', fontSize: '0.875rem', textAlign: 'center' }}>{error}</div>}
-          
+          {isDevMode && (
+            <div style={{ background: '#1a2a1a', border: '1px solid #52c41a', borderRadius: '8px', padding: '10px 14px', fontSize: '0.8rem', color: '#52c41a', textAlign: 'center' }}>
+              Modo desarrollo — cualquier credencial ingresa al dashboard
+            </div>
+          )}
+          {error && (
+            <div style={{ color: 'var(--error)', fontSize: '0.875rem', textAlign: 'center' }}>
+              {error}
+            </div>
+          )}
+
           <div className={styles.inputGroup}>
             <label htmlFor="email">Correo Electrónico</label>
             <input
@@ -91,8 +102,8 @@ export default function LoginPage() {
             ¿Olvidaste tu contraseña?
           </Link>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className={`btn-primary ${styles.submitBtn}`}
             disabled={loading}
           >
@@ -102,9 +113,17 @@ export default function LoginPage() {
 
         <div className={styles.footer}>
           ¿No tienes cuenta?
-          <Link href="/register" className={styles.link}>Regístrate aquí</Link>
+          <Link href="/registro-negocio" className={styles.link}>Registrar negocio</Link>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }

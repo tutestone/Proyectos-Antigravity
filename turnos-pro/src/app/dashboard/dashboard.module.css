@@ -218,8 +218,24 @@
 
 @media (min-width: 768px) {
   .statsGrid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
+}
+
+@media (min-width: 1200px) {
+  .statsGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.statTrend {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  color: var(--success);
+}
+
+.warning {
+  color: var(--warning);
 }
 
 .statCard {

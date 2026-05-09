@@ -73,8 +73,7 @@
 }
 
 .successMsg {
-  margin-top: 1rem;
-  padding: 1rem;
+  padding: 0.875rem 1rem;
   background: rgba(82, 196, 26, 0.1);
   color: var(--success);
   border-radius: 8px;
@@ -82,4 +81,128 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+/* Services tab */
+.serviceList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.serviceItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.deleteBtn {
+  color: var(--text-muted);
+  padding: 0.375rem;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+.deleteBtn:hover {
+  color: var(--error);
+  background: rgba(255, 77, 79, 0.1);
+}
+
+.newServiceForm {
+  border-top: 1px solid var(--border-color);
+  padding-top: 1.5rem;
+}
+
+.subTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--foreground);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 600px) {
+  .formRow {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+/* Hours tab */
+.hoursGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dayRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.dayRowDisabled {
+  opacity: 0.5;
+}
+
+.dayToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  min-width: 120px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold-primary);
+  cursor: pointer;
+}
+
+.dayLabel {
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+.timeRange {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.timeInput {
+  width: 120px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* Info box */
+.infoBox {
+  background: rgba(228, 198, 154, 0.07);
+  border: 1px solid rgba(228, 198, 154, 0.2);
+  border-radius: 8px;
+  padding: 1rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  margin-bottom: 1rem;
 }

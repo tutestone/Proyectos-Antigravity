@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { CalendarIcon, LogOut, Settings, Users, LayoutDashboard, CreditCard, CalendarDays } from 'lucide-react';
+import { CalendarIcon, LogOut, Settings, Users, LayoutDashboard, CreditCard, CalendarDays, Bell } from 'lucide-react';
 import styles from './dashboard.module.css';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -70,6 +70,10 @@ export default function DashboardLayout({
           <Link href="/dashboard/pagos" className={`${styles.navItem} ${pathname?.includes('/pagos') ? styles.active : ''}`}>
             <CreditCard size={20} />
             <span>Pagos</span>
+          </Link>
+          <Link href="/dashboard/notificaciones" className={`${styles.navItem} ${pathname?.includes('/notificaciones') ? styles.active : ''}`}>
+            <Bell size={20} />
+            <span>Notificaciones</span>
           </Link>
           <Link href="/dashboard/configuracion" className={`${styles.navItem} ${pathname?.includes('/configuracion') ? styles.active : ''}`}>
             <Settings size={20} />

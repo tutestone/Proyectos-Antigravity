@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseBrowser } from '@/lib/supabase-browser';
 import styles from '../auth.module.css';
 
 export default function RecuperarPasswordPage() {
@@ -12,7 +12,7 @@ export default function RecuperarPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const handleReset = async (e: React.FormEvent) => {
+  const handleReset = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -26,8 +26,9 @@ export default function RecuperarPasswordPage() {
         return;
       }
 
+      const supabase = getSupabaseBrowser();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/update-password`,
+        redirectTo: `${window.location.origin}/api/auth/callback?type=recovery`,
       });
 
       if (resetError) throw resetError;

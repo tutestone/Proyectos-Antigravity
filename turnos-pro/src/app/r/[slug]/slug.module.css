@@ -1,0 +1,386 @@
+.page {
+  min-height: 100vh;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.loadingPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--gold-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.bizInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.bizAvatar {
+  width: 52px;
+  height: 52px;
+  background: rgba(228, 198, 154, 0.15);
+  border: 1px solid rgba(228, 198, 154, 0.3);
+  color: var(--gold-primary);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.125rem;
+  flex-shrink: 0;
+}
+
+.bizName {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.bizDesc {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.bizMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
+
+.igLink {
+  color: var(--text-muted);
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: color 0.2s;
+  flex-shrink: 0;
+}
+
+.igLink:hover {
+  color: var(--gold-primary);
+}
+
+/* Flow card */
+.flowCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.75rem;
+  flex: 1;
+}
+
+.stepTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--gold-primary);
+}
+
+/* Services */
+.serviceList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.serviceBtn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  text-align: left;
+  transition: all 0.2s;
+  cursor: pointer;
+  width: 100%;
+}
+
+.serviceBtn:hover {
+  border-color: var(--gold-primary);
+  background: rgba(228, 198, 154, 0.05);
+}
+
+.serviceBtnSelected {
+  border-color: var(--gold-primary);
+  background: rgba(228, 198, 154, 0.1);
+  box-shadow: 0 0 0 1px rgba(228, 198, 154, 0.2);
+}
+
+.svcName {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.svcMeta {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  margin-top: 0.125rem;
+}
+
+/* Professionals */
+.proGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.proCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.proCard:hover {
+  border-color: var(--gold-primary);
+}
+
+.proCardSelected {
+  border-color: var(--gold-primary);
+  background: rgba(228, 198, 154, 0.08);
+}
+
+.proAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(228, 198, 154, 0.15);
+  color: var(--gold-primary);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.125rem;
+  overflow: hidden;
+}
+
+.proAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proName {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.proSpec {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.checkIcon {
+  color: var(--gold-primary);
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+/* Date-time */
+.dtGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.slotsCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.slotsLabel {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.slotsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.slotBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0.5rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--foreground);
+}
+
+.slotBtn:hover {
+  border-color: var(--gold-primary);
+  color: var(--gold-primary);
+}
+
+.slotSelected {
+  background: var(--gold-primary);
+  border-color: var(--gold-primary);
+  color: #0D0D0D;
+  font-weight: 600;
+}
+
+.noSlots {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-style: italic;
+  padding: 1rem 0;
+}
+
+/* Client form */
+.clientForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.inputWrap {
+  position: relative;
+}
+
+.inputIcon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.inputWrap input {
+  padding-left: 2.75rem;
+}
+
+/* Summary mini */
+.summaryMini {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Step actions */
+.stepActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.stepActions > *:only-child {
+  margin-left: auto;
+}
+
+/* Error */
+.errorBox {
+  background: rgba(255, 77, 79, 0.1);
+  border: 1px solid rgba(255, 77, 79, 0.3);
+  color: var(--error);
+  padding: 0.875rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  margin-bottom: 1rem;
+}
+
+/* Success */
+.successCard {
+  background: var(--card-bg);
+  border: 1px solid var(--gold-primary);
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(228, 198, 154, 0.08);
+}
+
+.successIcon {
+  color: var(--success);
+  margin-bottom: 1rem;
+}
+
+.successTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.successSub {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.summaryBox {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  padding: 1rem 0;
+}

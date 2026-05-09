@@ -1,96 +1,231 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Search, Filter, RotateCcw } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Search, Filter, RotateCcw, TrendingUp } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import { useTenant } from '@/contexts/TenantContext';
+import { format } from 'date-fns';
+import type { Payment } from '@/lib/supabase';
 import styles from '../dashboard.module.css';
+import pagosStyles from './pagos.module.css';
 
-const MOCK_PAYMENTS = [
-  { id: '123456789', date: '20/04/2026', client: 'Juan Pérez', service: 'Consulta General', amount: 15000, status: 'Aprobado', method: 'MercadoPago (Tarjeta)' },
-  { id: '987654321', date: '19/04/2026', client: 'Ana García', service: 'Tratamiento Premium', amount: 45000, status: 'Aprobado', method: 'MercadoPago (Saldo)' },
-  { id: '456789123', date: '18/04/2026', client: 'Carlos Díaz', service: 'Sesión Express', amount: 8000, status: 'Reembolsado', method: 'MercadoPago (Tarjeta)' },
+const FALLBACK_BID = '00000000-0000-0000-0000-000000000001';
+
+const MOCK_PAYMENTS: Payment[] = [
+  { id: 'p1', business_id: FALLBACK_BID, appointment_id: '1', amount: 15000, currency: 'ARS', status: 'approved', gateway: 'mercadopago', gateway_payment_id: '123456789', gateway_response: null, refunded_at: null, refund_id: null, created_at: '2026-04-20T10:00:00' },
+  { id: 'p2', business_id: FALLBACK_BID, appointment_id: '2', amount: 45000, currency: 'ARS', status: 'approved', gateway: 'mercadopago', gateway_payment_id: '987654321', gateway_response: null, refunded_at: null, refund_id: null, created_at: '2026-04-19T14:30:00' },
+  { id: 'p3', business_id: FALLBACK_BID, appointment_id: '3', amount: 8000, currency: 'ARS', status: 'refunded', gateway: 'mercadopago', gateway_payment_id: '456789123', gateway_response: null, refunded_at: '2026-04-18T09:00:00', refund_id: 'ref_001', created_at: '2026-04-18T08:00:00' },
+  { id: 'p4', business_id: FALLBACK_BID, appointment_id: '4', amount: 22000, currency: 'ARS', status: 'approved', gateway: 'manual', gateway_payment_id: null, gateway_response: null, refunded_at: null, refund_id: null, created_at: '2026-04-17T11:00:00' },
+  { id: 'p5', business_id: FALLBACK_BID, appointment_id: '5', amount: 5000, currency: 'ARS', status: 'rejected', gateway: 'mercadopago', gateway_payment_id: '111222333', gateway_response: null, refunded_at: null, refund_id: null, created_at: '2026-04-16T16:00:00' },
 ];
 
-export default function PagosPage() {
-  const [searchTerm, setSearchTerm] = useState('');
+const STATUS_LABEL: Record<string, string> = {
+  approved: 'Aprobado',
+  pending: 'Pendiente',
+  rejected: 'Rechazado',
+  refunded: 'Reembolsado',
+  cancelled: 'Cancelado',
+};
 
-  const filteredPayments = MOCK_PAYMENTS.filter(payment => 
-    payment.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    payment.id.includes(searchTerm)
+type StatusFilter = 'all' | 'approved' | 'refunded' | 'rejected' | 'pending';
+
+export default function PagosPage() {
+  const { businessId } = useTenant();
+  const bid = businessId || FALLBACK_BID;
+
+  const [payments, setPayments] = useState<Payment[]>(MOCK_PAYMENTS);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [refunding, setRefunding] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const { data } = await supabase
+          .from('payments')
+          .select('*')
+          .eq('business_id', bid)
+          .order('created_at', { ascending: false });
+        if (data && data.length > 0) setPayments(data as Payment[]);
+      } catch {
+        // keep mock
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [bid]);
+
+  const filtered = useMemo(() => {
+    return payments.filter(p => {
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        if (!(p.gateway_payment_id?.includes(term) || p.id.includes(term))) return false;
+      }
+      if (dateFrom && p.created_at < dateFrom) return false;
+      if (dateTo && p.created_at.slice(0, 10) > dateTo) return false;
+      return true;
+    });
+  }, [payments, searchTerm, statusFilter, dateFrom, dateTo]);
+
+  const totalApproved = useMemo(
+    () => filtered.filter(p => p.status === 'approved').reduce((s, p) => s + p.amount, 0),
+    [filtered]
   );
+
+  const handleRefund = async (payment: Payment) => {
+    if (!confirm(`¿Reembolsar $${payment.amount.toLocaleString('es-AR')}?`)) return;
+    setRefunding(payment.id);
+    try {
+      const res = await fetch('/api/payments/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId: payment.id, gatewayPaymentId: payment.gateway_payment_id }),
+      });
+      const data = await res.json() as { success?: boolean; error?: string };
+      if (!res.ok || !data.success) throw new Error(data.error || 'Error al reembolsar');
+      setPayments(prev => prev.map(p => p.id === payment.id ? { ...p, status: 'refunded', refunded_at: new Date().toISOString() } : p));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error al reembolsar');
+    } finally {
+      setRefunding(null);
+    }
+  };
+
+  const getStatusClass = (status: string) => {
+    switch (status) {
+      case 'approved': return styles.badgeConfirmado;
+      case 'pending': return styles.badgePendiente;
+      default: return styles.badgeCancelado;
+    }
+  };
 
   return (
     <div>
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Historial de Pagos</h1>
-        <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--gold-primary)' }}>
-          Total mes: $60.000
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--gold-primary)', fontWeight: 600 }}>
+          <TrendingUp size={18} />
+          Total aprobado: ${totalApproved.toLocaleString('es-AR')}
         </div>
       </div>
 
       <div className={styles.card}>
-        <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-          <div style={{ flex: 1, position: 'relative' }}>
-            <Search size={20} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input 
-              type="text" 
-              placeholder="Buscar por ID de transacción o cliente..." 
+        <div className={pagosStyles.toolbar}>
+          <div className={pagosStyles.searchWrap}>
+            <Search size={18} className={pagosStyles.searchIcon} />
+            <input
+              type="text"
+              placeholder="Buscar por ID de transacción..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: '100%', padding: '0.75rem 1rem 0.75rem 3rem', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'white' }}
+              onChange={e => setSearchTerm(e.target.value)}
+              className={pagosStyles.searchInput}
             />
           </div>
-          <button className="btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Filter size={20} />
-            Filtrar por fecha
+          <select
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value as StatusFilter)}
+            className={pagosStyles.statusSelect}
+          >
+            <option value="all">Todos los estados</option>
+            <option value="approved">Aprobados</option>
+            <option value="pending">Pendientes</option>
+            <option value="refunded">Reembolsados</option>
+            <option value="rejected">Rechazados</option>
+          </select>
+          <button
+            className="btn-outline"
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+            onClick={() => setShowFilters(f => !f)}
+          >
+            <Filter size={16} />
+            Fechas
           </button>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
-                <th style={{ padding: '1rem' }}>ID Transacción</th>
-                <th style={{ padding: '1rem' }}>Fecha</th>
-                <th style={{ padding: '1rem' }}>Cliente y Servicio</th>
-                <th style={{ padding: '1rem' }}>Método</th>
-                <th style={{ padding: '1rem' }}>Monto</th>
-                <th style={{ padding: '1rem' }}>Estado</th>
-                <th style={{ padding: '1rem' }}>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredPayments.map(payment => (
-                <tr key={payment.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                  <td style={{ padding: '1rem', fontFamily: 'monospace' }}>#{payment.id}</td>
-                  <td style={{ padding: '1rem', color: 'var(--text-muted)' }}>{payment.date}</td>
-                  <td style={{ padding: '1rem' }}>
-                    <div style={{ fontWeight: 500 }}>{payment.client}</div>
-                    <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{payment.service}</div>
-                  </td>
-                  <td style={{ padding: '1rem', color: 'var(--text-muted)' }}>{payment.method}</td>
-                  <td style={{ padding: '1rem', fontWeight: 600 }}>${payment.amount.toLocaleString('es-AR')}</td>
-                  <td style={{ padding: '1rem' }}>
-                    <span className={`${styles.badge} ${payment.status === 'Aprobado' ? styles.badgeConfirmado : styles.badgeCancelado}`}>
-                      {payment.status}
-                    </span>
-                  </td>
-                  <td style={{ padding: '1rem' }}>
-                    {payment.status === 'Aprobado' && (
-                      <button className="btn-outline" style={{ padding: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', borderColor: 'var(--error)', color: 'var(--error)' }}>
-                        <RotateCcw size={16} />
-                        Reembolsar
-                      </button>
-                    )}
-                  </td>
+        {showFilters && (
+          <div className={pagosStyles.dateFilters}>
+            <label>
+              Desde
+              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+            </label>
+            <label>
+              Hasta
+              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+            </label>
+            <button className="btn-outline" style={{ padding: '0.5rem 1rem' }} onClick={() => { setDateFrom(''); setDateTo(''); }}>
+              Limpiar
+            </button>
+          </div>
+        )}
+
+        {loading ? (
+          <p style={{ color: 'var(--text-muted)', padding: '2rem' }}>Cargando pagos...</p>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table className={pagosStyles.table}>
+              <thead>
+                <tr>
+                  <th>ID Transacción</th>
+                  <th>Fecha</th>
+                  <th>Pasarela</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {filteredPayments.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
-              No se encontraron pagos.
-            </div>
-          )}
+              </thead>
+              <tbody>
+                {filtered.map(p => (
+                  <tr key={p.id}>
+                    <td style={{ fontFamily: 'monospace', fontSize: '0.8125rem' }}>
+                      #{p.gateway_payment_id || p.id.slice(0, 8)}
+                    </td>
+                    <td style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                      {format(new Date(p.created_at), 'dd/MM/yyyy HH:mm')}
+                    </td>
+                    <td style={{ color: 'var(--text-muted)', textTransform: 'capitalize' }}>{p.gateway}</td>
+                    <td style={{ fontWeight: 600 }}>${p.amount.toLocaleString('es-AR')}</td>
+                    <td>
+                      <span className={`${styles.badge} ${getStatusClass(p.status)}`}>
+                        {STATUS_LABEL[p.status] ?? p.status}
+                      </span>
+                    </td>
+                    <td>
+                      {p.status === 'approved' && (
+                        <button
+                          className={pagosStyles.refundBtn}
+                          onClick={() => handleRefund(p)}
+                          disabled={refunding === p.id}
+                        >
+                          <RotateCcw size={14} />
+                          {refunding === p.id ? 'Procesando...' : 'Reembolsar'}
+                        </button>
+                      )}
+                      {p.status === 'refunded' && p.refunded_at && (
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          {format(new Date(p.refunded_at), 'dd/MM/yy')}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {filtered.length === 0 && (
+              <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
+                No se encontraron pagos con los filtros aplicados.
+              </div>
+            )}
+          </div>
+        )}
+
+        <div style={{ marginTop: '1rem', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+          {filtered.length} registro{filtered.length !== 1 ? 's' : ''}
         </div>
       </div>
     </div>
